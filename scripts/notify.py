@@ -22,7 +22,7 @@ def build_email(accepted, raw_count, new_count, screened_count):
     lines = [
         f"multimodal.md watcher run \u2014 {today}",
         "",
-        f"Raw hits from arXiv + Nature-family RSS: {raw_count}",
+        f"Raw hits from arXiv + journal RSS (Nature/Cell/Lancet/MedIA): {raw_count}",
         f"New (not already in multimodal.md or previously notified): {new_count}",
         f"Screened by Claude: {screened_count}",
         f"Passed screening: {len(accepted)}",
@@ -33,7 +33,9 @@ def build_email(accepted, raw_count, new_count, screened_count):
     ]
     for item in accepted:
         c, verdict = item["candidate"], item["verdict"]
+        authors = ", ".join(c.get("authors") or []) or "not available"
         lines.append(f"- [{verdict['priority'].upper()}] {c['title']}")
+        lines.append(f"  Authors: {authors}")
         lines.append(f"  Source: {c['source']}, {c['date']}")
         lines.append(f"  Link: {c['link']}")
         lines.append(f"  Why: {verdict['reason']}")

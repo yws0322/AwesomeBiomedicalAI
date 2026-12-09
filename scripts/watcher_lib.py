@@ -31,7 +31,8 @@ ARXIV_DOMAIN_KEYWORDS = [
     "genomics", "EHR", "medical imaging", "proteomics",
 ]
 
-NATURE_FAMILY_FEEDS = {
+JOURNAL_FEEDS = {
+    # Nature family
     "Nature": "https://www.nature.com/nature.rss",
     "Nature Medicine": "https://www.nature.com/nm.rss",
     "Nature Communications": "https://www.nature.com/ncomms.rss",
@@ -39,6 +40,15 @@ NATURE_FAMILY_FEEDS = {
     "Nature Biomedical Engineering": "https://www.nature.com/natbiomedeng.rss",
     "Nature Methods": "https://www.nature.com/nmeth.rss",
     "npj Digital Medicine": "https://www.nature.com/npjdigitalmed.rss",
+    # Cell Press (in-press feeds; dates come as dc:date)
+    "Cell": "https://www.cell.com/cell/inpress.rss",
+    "Cancer Cell": "https://www.cell.com/cancer-cell/inpress.rss",
+    "Cell Reports Medicine": "https://www.cell.com/cell-reports-medicine/inpress.rss",
+    "Med": "https://www.cell.com/med/inpress.rss",
+    # Other major journals
+    "The Lancet Digital Health": "https://www.thelancet.com/rssfeed/landig_online.xml",
+    # ScienceDirect feed: title + authors only, no abstract or parsed date
+    "Medical Image Analysis": "https://rss.sciencedirect.com/publication/science/13618415",
 }
 
 MAX_ARXIV_RESULTS = 40
@@ -96,11 +106,17 @@ def fetch_arxiv_candidates():
         published_dt = datetime.datetime.fromisoformat(published.replace("Z", "+00:00"))
         if published_dt < cutoff:
             continue
+        authors = [
+            a.find("atom:name", ns).text.strip()
+            for a in entry.findall("atom:author", ns)
+            if a.find("atom:name", ns) is not None
+        ]
         candidates.append({
             "source": "arXiv",
             "id": arxiv_id,
             "title": title,
             "summary": summary,
+            "authors": authors,
             "link": f"https://arxiv.org/abs/{arxiv_id}",
             "date": published_dt.date().isoformat(),
         })
@@ -114,7 +130,7 @@ def fetch_nature_family_candidates():
     all_keywords = [k.lower() for k in ARXIV_KEYWORDS + ARXIV_DOMAIN_KEYWORDS]
 
     candidates = []
-    for journal, feed_url in NATURE_FAMILY_FEEDS.items():
+    for journal, feed_url in JOURNAL_FEEDS.items():
         try:
             socket.setdefaulttimeout(30)
             parsed = feedparser.parse(feed_url, agent=HTTP_HEADERS["User-Agent"])
@@ -127,23 +143,41 @@ def fetch_nature_family_candidates():
         for entry in parsed.entries:
             title = getattr(entry, "title", "")
             summary = getattr(entry, "summary", "")
-            text = (title + " " + summary).lower()
+            # normalize en/em dashes so "vision–language" matches "vision-language"
+            text = re.sub("[‐-―]", "-", (title + " " + summary).lower())
             if not any(kw in text for kw in all_keywords):
                 continue
             if not any(kw in text for kw in ["multimodal", "multi-modal", "vision-language"]):
                 continue
 
+            # Nature feeds use pubDate (published_parsed); Cell Press uses
+            # dc:date, which feedparser exposes as updated_parsed.
             published_dt = None
-            if getattr(entry, "published_parsed", None):
-                published_dt = datetime.datetime(*entry.published_parsed[:6], tzinfo=datetime.timezone.utc)
+            date_struct = getattr(entry, "published_parsed", None) or getattr(entry, "updated_parsed", None)
+            if date_struct:
+                published_dt = datetime.datetime(*date_struct[:6], tzinfo=datetime.timezone.utc)
             if published_dt and published_dt < cutoff:
                 continue
+
+            # feedparser maps RSS <dc:creator> / <author> to entry.author;
+            # some journal feeds also expose a list in entry.authors.
+            authors = []
+            if getattr(entry, "authors", None):
+                authors = [a.get("name", "").strip() for a in entry.authors if a.get("name")]
+            elif getattr(entry, "author", None):
+                authors = [entry.author.strip()]
+            else:
+                # ScienceDirect feeds put "Author(s): A, B, C" in the description
+                m = re.search(r"Author\(s\):\s*(.+?)(?:</p>|$)", summary)
+                if m:
+                    authors = [a.strip() for a in m.group(1).split(",") if a.strip()]
 
             candidates.append({
                 "source": journal,
                 "id": getattr(entry, "id", entry.link),
                 "title": title.strip(),
                 "summary": re.sub("<[^<]+?>", "", summary).strip(),
+                "authors": authors,
                 "link": entry.link,
                 "date": published_dt.date().isoformat() if published_dt else "unknown",
             })
@@ -172,26 +206,47 @@ repository's multimodal.md file. That file only covers papers that meet ALL \
 of these criteria:
 - Clearly "multimodal" biomedical AI (combines 2+ distinct modalities: \
 imaging, text, genomics, EHR, omics, etc.)
-- Published in a journal (Nature-family, Cell-family, npj, JCO, Signal \
-Transduct Target Ther, etc.) OR a preprint of one (arXiv/medRxiv/bioRxiv)
+- Published in a journal (Nature-family, Cell-family such as Cell, Cancer \
+Cell, Cell Reports Medicine and Med, Lancet-family, Medical Image Analysis, \
+npj, JCO, Signal Transduct Target Ther, etc.) OR a preprint of one \
+(arXiv/medRxiv/bioRxiv)
 - Conference proceedings (MICCAI, IEEE, etc.) are OUT OF SCOPE and must be \
 rejected
 - Single-modality papers are rejected
-- Give higher priority to major releases from well-known labs (e.g. Faisal \
-Mahmood, Jakob Nikolas Kather, and similar pathology/multimodal foundation \
-model groups), Nature-family publications, or papers with standout \
-benchmark results.
 
-Given the paper info below (title, abstract, source), respond with ONLY the \
-following JSON. No other text.
-{"relevant": true or false, "priority": "high" or "medium" or "low", "reason": "1-2 sentences in English explaining why this is or isn't a good candidate"}
+When judging priority, use the author list you're given like this:
+- HIGH priority if a specific well-known lab/PI in this space is present \
+(e.g. Faisal Mahmood, Jakob Nikolas Kather, or similar pathology/multimodal \
+foundation model groups you recognize), OR if the paper is in a major \
+journal (Nature-family, Cell-family, Lancet-family, or Medical Image \
+Analysis), OR the abstract reports standout benchmark results.
+- Some journal feeds (e.g. Medical Image Analysis) give only a title and \
+authors with no abstract. Judge relevance from the title in that case, and \
+do not reject a paper just because the abstract is missing.
+- If you don't recognize a specific lab/PI by name but the author list or \
+their apparent affiliation (when inferable from the text) points to a major \
+tech company's research org (Google/DeepMind, Microsoft Research, Meta AI, \
+NVIDIA, Amazon, Apple, IBM Research) or a top-tier university/hospital \
+system (e.g. MIT, Stanford, Harvard/MGH, Johns Hopkins, MSKCC, Mayo Clinic, \
+UCSF, Oxford, Cambridge, ETH Zurich, and similarly ranked institutions), \
+treat that as at least MEDIUM priority even without recognizing the \
+individual author.
+- Otherwise, judge priority on the work's own merits (novelty, benchmark \
+results) rather than assuming low priority just because the institution is \
+unfamiliar to you — institution/lab fame is a boost, not a requirement.
+
+Given the paper info below (title, authors, abstract, source), respond with \
+ONLY the following JSON. No other text.
+{"relevant": true or false, "priority": "high" or "medium" or "low", "reason": "1-2 sentences in English explaining why this is or isn't a good candidate, mentioning the lab/institution if that's part of why"}
 """
 
 
 def judge_with_claude(candidate):
+    authors = ", ".join(candidate.get("authors") or []) or "not available"
     prompt = (
         f"Source: {candidate['source']}\n"
         f"Title: {candidate['title']}\n"
+        f"Authors: {authors}\n"
         f"Abstract/summary: {candidate['summary'][:1200]}\n"
     )
     resp = requests.post(

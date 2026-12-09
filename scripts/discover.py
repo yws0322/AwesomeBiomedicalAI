@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Stage 1/4: discover candidates from arXiv + Nature-family RSS, and drop
+Stage 1/4: discover candidates from arXiv + journal RSS (Nature, Cell Press,
+Lancet Digital Health, Medical Image Analysis), and drop
 anything already in multimodal.md or already suggested before (tracked in
 candidates/.seen.json on the tooling branch).
 
