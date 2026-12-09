@@ -4,7 +4,7 @@ Cross-modal health models without a single dominant biomedical domain.
 
 **Maintainer:** @Yeonwoo Seo ([Homepage](https://yws0322.github.io/) / [LinkedIn](https://www.linkedin.com/in/yeonwoo-seo-8950372bb/) / [GitHub](https://github.com/yws0322))
 
-**19 entries** · **Last updated: 202608** · [Back to index](README.md)
+**29 entries** · **Last updated: 202611** · [Back to index](README.md)
 
 ## Paper overview
 
@@ -12,9 +12,19 @@ Click a model name to jump to its expandable record. A dash (—) means the valu
 
 | Date | Model | Venue | Model Size | Modalities | Pre-training | Downstream Tasks |
 | --- | --- | --- | --- | --- | --- | --- |
+| 202610 | [MedVTok](#model-medvtok-202610) | arXiv | Not disclosed | 2D images + 3D volumes across 9 medical imaging modalities | slice differential regularization + multi-expert representation alignment | classification, retrieval, segmentation, synthesis, VQA, report generation |
+| 202610 | [EchoChat](#model-echochat-202610) | arXiv | Not disclosed | Echocardiography video + text (reports/instructions) | instruction tuning with chain-of-thought visual grounding | condition recognition, quantification, report co-generation |
+| 202610 | [MedGemma](#model-medgemma-202610) | Nat. Med. | 4B / 27B (+ ~400M vision encoder) | Chest X-ray, dermatology, histopathology, retinal, CT, MRI, ultrasound + medical text | continued pretraining then post-training on medical tasks | image classification, VQA, report generation, agentic reasoning +1 |
+| 202610 | [EVLF-FM](#model-evlf-fm-202610) | Nat. Med. | ~9B | Medical images (11 modalities, 6 specialties) + clinical text | supervised fine-tuning then GRPO reinforcement fine-tuning | diagnosis/classification, VQA, visual grounding, reasoning |
+| 202610 | [B-RAD](#model-b-rad-202610) | npj Digit. Med. | — | Breast ultrasound images + clinical reports (text) | cross-modal retrieval-augmented alignment | biopsy-triage classification, BI-RADS assessment, lesion localization |
+| 202609 | [NV-Reason-CT](#model-nv-reason-ct-202609) | arXiv | ~4B+ (Qwen3.5-4B LLM plus vision encoder, total not disclosed) | Volumetric 3D CT + radiology report text | supervised fine-tuning then GRPO reinforcement learning | abnormality classification, report generation, Q&A, reasoning dialogue |
+| 202609 | [WILSON](#model-wilson-202609) | arXiv | ~133.7M | Histopathology (composite whole-slide images) + pathology report text | vision-language alignment against report text | diagnostic classification, subtyping, TIL grading, text retrieval |
+| 202608 | [oFM](#model-ofm-202608) | arXiv | 421M trained + 5.1B frozen (PRISM2) | EHR/clinical text + DNA + RNA + H&E pathology | three-stage: TSDAE reconstruction, masked/JEPA-style trajectory prediction | prognostic prediction, treatment-benefit ranking +1 |
 | 202608 | [VirTues](#model-virtues-202608) | Nature | — | Multiplex spatial proteomics + protein sequence | self-supervised, masked autoencoding | reconstruction, cell typing, niche annotation, biomarker discovery +1 |
 | 202607 | [PRISM2](#model-prism2-202607) | Nat. Med. | 4.6B | Histopathology + clinical text | contrastive, next-token prediction | detection, subtyping, grading +4 |
 | 202607 | [RisQ](#model-risq-202607) | medRxiv | — | EHR/diagnoses + labs + lifestyle + genetics | N/A (supervised, no separate pretraining) | zero-shot disease risk prediction |
+| 202607 | [DeepComp](#model-deepcomp-202607) | Ann. Oncol. | — | Preoperative CT (tumor + peritumoral + body composition) + clinical variables | frozen foundation-model embeddings, supervised tabular fusion | complication prediction, survival prediction |
+| 202605 | [Breast Cancer Prognostication AI](#model-breast-cancer-prognostication-202605) | Nat. Commun. | — | H&E histopathology images + structured clinical variables | self-supervised (pathology encoder), supervised prognosis fusion | recurrence/death prediction |
 | 202604 | [APOLLO](#model-apollo-202604) | arXiv | — | EHR (diagnoses, meds, labs, notes) + pathology images | masked modeling | patient retrieval, disease onset, progression +3 |
 | 202602 | [MAOSS](#model-maoss-202602) | Nat. Commun. | — | Non-contrast CT + demographics + labs | — | steatosis grading, fibrosis detection, cirrhosis risk |
 | 202601 | [Emu3](#model-emu3-202601) | Nature | 8.49B | Text + image + video | next-token prediction, autoregressive | image gen, video gen, vision-language understanding |
@@ -35,6 +45,245 @@ Click a model name to jump to its expandable record. A dash (—) means the valu
 ## Details
 
 Click a model to expand its record.
+
+<a id="model-medvtok-202610"></a>
+<details>
+<summary><b>MedVTok</b> — A General-Purpose Medical Visual Tokenizer <i>(arXiv 202610)</i></summary>
+
+**[MedVTok: A General-Purpose Medical Visual Tokenizer](https://arxiv.org/abs/2610.35842)**
+
+*arXiv* · 202610 · Chenglong Ma & [Hongming Shan](https://scholar.google.com/citations?user=RYfSzKwAAAAJ)
+
+| | |
+| --- | --- |
+| **Parameters** | Not disclosed |
+| **Backbone** | Reported as a CLIP-style vision encoder with mean pooling (a "medvtok-clip-meanpool" variant is referenced in the released usage code), producing a 1152-dimensional global feature, 256 spatial patch tokens, and a 48-dimensional continuous latent per input; architecture detail beyond this is not independently confirmed. |
+| **Pre-training** | Two components reported: "slice differential regularization," which enforces inter-slice anatomical coherence between 2D and 3D representations, and "multi-expert representation alignment," which aligns the tokenizer's representations against several existing medical expert encoders to inject clinical semantics while preserving modality-specific detail. Exact loss formulations are not independently confirmed from accessible sources. |
+| **Training data** | Reported as 28 million images and 70,000+ volumes spanning 9 medical imaging modalities; specific dataset names are not disclosed in accessible sources. |
+| **Downstream tasks** | Classification, retrieval, segmentation, synthesis, visual question answering, and report generation. |
+| **Modalities** | 2D images and 3D volumes unified across 9 distinct medical imaging modalities into one shared tokenizer/latent space (note: this spans multiple imaging modalities rather than fusing imaging with a non-imaging modality such as text or omics). |
+| **Code** | [github.com/Masaaki-75/medvtok](https://github.com/Masaaki-75/medvtok) |
+| **Weights** | Hugging Face, massaki75/medvtok (MIT license) |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| 24 benchmarks across classification, retrieval, segmentation, synthesis, VQA, report generation | state of the art | Claimed across all 24 | specific metric values not independently confirmed from accessible sources |
+
+Note: this is an unreviewed preprint (reported as accepted at NeurIPS 2026 per the Hugging Face model card, not independently confirmed via an official listing). The senior author has an established Nature-portfolio record (Nature Machine Intelligence, 2019; Nature Communications, 2021), clearing this file's preprint track-record bar.
+
+</details>
+
+<a id="model-echochat-202610"></a>
+<details>
+<summary><b>EchoChat</b> — Multimodal Generative AI Assists Comprehensive Echocardiographic Interpretation <i>(arXiv 202610)</i></summary>
+
+**[Multimodal Generative AI Assists Comprehensive Echocardiographic Interpretation](https://arxiv.org/abs/2610.32880)**
+
+*arXiv* · 202610 · Yi Qin & Xiaomeng Li
+
+| | |
+| --- | --- |
+| **Parameters** | Not disclosed |
+| **Backbone** | Not disclosed in accessible sources |
+| **Pre-training** | Instruction tuning on echocardiography-instruction pairs, incorporating a chain-of-thought reasoning mechanism that grounds generated conclusions in visual evidence; further training stages are not disclosed in accessible sources. |
+| **Training data** | Echocardiography-instruction pairs derived from 46,358 examinations; external evaluation conducted across six international medical centers. |
+| **Downstream tasks** | Comprehensive echocardiographic interpretation across 33 cardiac conditions/findings (15 newly added), condition recognition, quantification, and co-generated echo reports. |
+| **Modalities** | echocardiography video/imaging, text (reports/instructions) |
+| **Code** | Not found; appears unreleased at the time of this preprint |
+| **License** | CC-BY-NC-SA-4.0 |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| 15 newly-added conditions, external evaluation | average F1 | 73.7% |  |
+| Shared recognition tasks vs. existing best foundation models | average recall | +13.54% |  |
+| Shared quantification tasks | average R² | +0.275 |  |
+| Reader study, with vs. without EchoChat co-generation | F1 | 72.78% → 82.75% |  |
+
+Note: this is an unreviewed preprint. The corresponding author is reported to have at least one Nature Communications paper (per institutional bio, not independently verified against a Scholar profile), a track record roughly comparable to other preprint authors already included in this file.
+
+</details>
+
+<a id="model-medgemma-202610"></a>
+<details>
+<summary><b>MedGemma</b> — An open vision-language model for diverse medical applications <i>(Nat. Med. 202610)</i></summary>
+
+**[An open vision-language model for diverse medical applications](https://www.nature.com/articles/s41591-026-04626-w)**
+
+*Nature Medicine* · 202610 · Andrew Sellergren & Lin Yang (Google) · [doi:10.1038/s41591-026-04626-w](https://doi.org/10.1038/s41591-026-04626-w)
+
+| | |
+| --- | --- |
+| **Parameters** | MedSigLIP vision encoder ~400M; MedGemma 4B variant 4B; MedGemma 27B / 27B-Text variants 27B |
+| **Backbone** | A Gemma 3 decoder-only language model (4B and 27B variants) paired with MedSigLIP, a SigLIP-derived vision encoder adapted for medical images |
+| **Pre-training** | Continued pretraining of the base Gemma 3 model, mixing the original general-purpose Gemma 3/SigLIP data replay with newly introduced medical image-text paired data, followed by post-training stages (supervised fine-tuning, and reinforcement learning for some evaluation tasks) on domain-specific medical tasks. |
+| **Training data** | A mixture of public datasets (including MIMIC-CXR, EyePACS, and the SCIN dermatology dataset) and private de-identified datasets (EHR-derived QA, dermatology and pathology multiple-choice QA sets, CT and MRI QA sets, internal histopathology and dermatology collections); exact patient/sample counts are not disclosed. |
+| **Downstream tasks** | Medical image classification, medical visual question answering, open-ended clinical reasoning, chest X-ray report generation, agentic clinical reasoning, anatomical localization. |
+| **Modalities** | chest X-ray, dermatology images, histopathology/digital pathology images, ophthalmology/retinal images, CT, MRI, ultrasound, medical text (clinical notes, EHR-derived QA) |
+| **Code** | [github.com/google-health/medgemma](https://github.com/google-health/medgemma) |
+| **Weights** | Hugging Face, google/medgemma-4b-it and sibling 27B / 27B-Text / MedSigLIP checkpoints |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| Medical image QA / CXR finding classification, vs. base Gemma 3 4B | relative improvement | +2.6–10% / +15.5–18.1% |  |
+| MIMIC-CXR report generation | RadGraph F1 | 30.3 | reported as state-of-the-art for this metric/dataset |
+| AgentClinic-MedQA / AgentClinic-MIMIC-IV, MedGemma 27B | agentic reasoning accuracy | Exceeded human-physician performance | +10.8% vs. base model |
+
+</details>
+
+<a id="model-evlf-fm-202610"></a>
+<details>
+<summary><b>EVLF-FM</b> — Explainable Vision Language Foundation Model for Medicine <i>(Nat. Med. 202610)</i></summary>
+
+**[EVLF-FM: Explainable Vision Language Foundation Model for Medicine](https://www.nature.com/articles/s41591-026-04655-5)**
+
+*Nature Medicine* · 202610 · Yang Bai & Daniel Shu Wei Ting · [doi:10.1038/s41591-026-04655-5](https://doi.org/10.1038/s41591-026-04655-5)
+
+| | |
+| --- | --- |
+| **Parameters** | ~9B, built on an InternVL3-8B backbone |
+| **Backbone** | InternVL3-8B vision-language foundation model, adapted for medical images and text |
+| **Pre-training** | A hybrid strategy combining supervised fine-tuning with a reinforcement fine-tuning stage (reported as using Group Relative Policy Optimization); exact stage-by-stage objectives and reward design are not disclosed in accessible sources. |
+| **Training data** | Over 1.3 million samples aggregated from 23 global public datasets for development/testing; external validation used 8,884 independent samples from 10 additional datasets |
+| **Downstream tasks** | Multi-disease diagnosis/classification, visual question answering, pixel-level visual grounding, clinical reasoning. |
+| **Modalities** | medical images across 11 imaging modalities spanning 6 specialties (dermatology, hepatology, ophthalmology, pathology, pulmonology, radiology), clinical text |
+| **Code** | [github.com/baiyang4/EVLF](https://github.com/baiyang4/EVLF) |
+| **Weights** | Hugging Face, yangbai123/EVLF-FM |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| Internal diagnosis | average accuracy / F1-score | 0.858 / 0.797 | reported higher than compared generalist/specialist models |
+| Visual grounding, 9 modalities | mean IoU / Acc@0.5 | 0.743 / 0.837 |  |
+| External validation | — | Strong zero-/few-shot performance reported | specific numbers not disclosed in accessible sources |
+
+</details>
+
+<a id="model-b-rad-202610"></a>
+<details>
+<summary><b>B-RAD</b> — Interpretable multimodal retrieval augmented diagnosis for breast ultrasound with multinational clinical validation and reader study <i>(npj Digit. Med. 202610)</i></summary>
+
+**[Interpretable multimodal retrieval augmented diagnosis for breast ultrasound with multinational clinical validation and reader study](https://www.nature.com/articles/s41746-026-03272-3)**
+
+*npj Digital Medicine* · 202610 · Han Jang & Soochahn Lee, Kyu Sung Choi · [doi:10.1038/s41746-026-03272-3](https://doi.org/10.1038/s41746-026-03272-3)
+
+| | |
+| --- | --- |
+| **Parameters** | Not disclosed |
+| **Backbone** | A retrieval-augmented framework (BI-RADS-aware retrieval-augmented diagnosis, "B-RAD") that pairs an ultrasound image encoder with a cross-modal retrieval module over exemplar image-report pairs, using segmentation-guided attention for BI-RADS classification |
+| **Pre-training** | Learns image-report alignment from unpaired data by jointly minimizing cross-modal mismatch and ordinal BI-RADS prediction error, then uses the retrieved exemplars to support few-shot lesion detection at inference. |
+| **Training data** | Public breast ultrasound datasets (specific names not disclosed in accessible text); validated across 11 cohorts, 8,311 images, from 7 countries |
+| **Downstream tasks** | Biopsy-triage classification; BI-RADS category assessment; lesion localization. |
+| **Modalities** | breast ultrasound images, clinical reports (text) |
+| **Code** | Not found; no code or weights release confirmed |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| Biopsy-triage classification, institutional validation cohort | AUROC | 0.952 | without fine-tuning |
+| Four-reader study | diagnostic accuracy and inter-reader agreement | Improved | agreement moved from moderate to substantial |
+
+</details>
+
+<a id="model-nv-reason-ct-202609"></a>
+<details>
+<summary><b>NV-Reason-CT</b> — 3D Visual Language Model for CT Analysis <i>(arXiv 202609)</i></summary>
+
+**[NV-Reason-CT: 3D Visual Language Model for CT Analysis](https://arxiv.org/abs/2609.27511)**
+
+*arXiv* · 202609 · Andriy Myronenko & Daguang Xu
+
+| | |
+| --- | --- |
+| **Parameters** | Not disclosed as a single total; the language model is Qwen3.5-4B (~4B parameters), connected to a separate 3D vision encoder and projector whose combined size is not stated |
+| **Backbone** | A Primus 3D Vision Transformer encoder (initialized from COLIPRI pretrained weights; 192×192×192 voxel input, 8×8×8 patches, giving a 24×24×24 grid of 13,824 visual tokens with no spatial merging) connected via a learned projector to a Qwen3.5-4B language model, with 3D positional (depth/height/width) encoding preserved through the decoder |
+| **Pre-training** | Two-stage training: (1) supervised fine-tuning end-to-end across the vision encoder, projector, and language model, using autoregressive cross-entropy loss on curated instruction data; (2) a reinforcement-learning stage using GRPO (Group Relative Policy Optimization) with region-aware abnormality and report-structure reward signals. |
+| **Training data** | About 550,000 multimodal instruction examples drawn from 70,111 unique CT studies: CT-RATE (47,149 chest cases / 20,000 patients), an internal NIH set (15,991 cases), and CancerVerse (22,720 abdominal/pelvic cases) |
+| **Downstream tasks** | Abnormality classification across 18 CT-RATE findings; structured radiology report generation; interactive question answering (binary, location, severity); multi-turn reasoning dialogue; refusal/input-validity assessment. |
+| **Modalities** | volumetric 3D CT images (chest/abdomen), free-text radiology reports and instructions |
+| **Code** | [github.com/NVIDIA-Medtech/NV-Reason-CT](https://github.com/NVIDIA-Medtech/NV-Reason-CT) (OpenMDW-1.1 license, research-only, not a medical device) |
+| **Weights** | Hugging Face, nvidia/NV-Reason-CT (per the repository README) |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| CT-RATE abnormality classification (18 findings) | Macro-F1 / Macro-AUROC | 0.614 / 0.871 |  |
+| CT-RATE report generation | GREEN score | 0.407 |  |
+| External validation, Merlin (abdominal) | Macro-F1 | 0.551 |  |
+| External validation, RAD-ChestCT | Macro-F1 | 0.598 |  |
+| Reader study | interpretation/reporting time | ~50% reduction |  |
+
+</details>
+
+<a id="model-wilson-202609"></a>
+<details>
+<summary><b>WILSON</b> — a pathology foundation model framework for patient-level analysis and diagnostic text generation <i>(arXiv 202609)</i></summary>
+
+**[WILSON: a pathology foundation model framework for patient-level analysis and diagnostic text generation](https://arxiv.org/abs/2609.25123)**
+
+*arXiv* · 202609 · Saghir Alfasly & Hamid Tizhoosh
+
+| | |
+| --- | --- |
+| **Parameters** | ~133.7M per one secondary source; not independently confirmed from the primary paper text |
+| **Backbone** | Reported as a ConvNeXt-Base visual encoder producing a single composite, multi-magnification representation per whole slide (and per multi-slide patient case), paired with a text side for report alignment — architecture detail not independently confirmed from the primary paper text |
+| **Pre-training** | Represents each whole-slide image, and each multi-slide patient case, as one composite multi-magnification image rather than encoding thousands of tiles separately; trained using the corresponding pathology report as supervisory text (vision-language alignment), evaluated zero-shot on internal cohorts, then fine-tuned end-to-end on a smaller labeled cohort for specific subtyping/grading tasks. |
+| **Training data** | Approximately 189,000 whole slides from Mayo Clinic, spanning 42 organs and 829 diagnostic entities, with paired pathology reports; a separate fine-tuning cohort of 508 triple-negative breast cancer (TNBC) cases |
+| **Downstream tasks** | Zero-shot case-level diagnostic classification; fine-tuned histologic subtyping and stromal tumor-infiltrating-lymphocyte (TIL) grading in TNBC; diagnostic text retrieval; report/caption generation. |
+| **Modalities** | histopathology (composite whole-slide images), paired pathology report text |
+| **Code** | Not publicly available as of this preprint |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| Case-level diagnostic classification (zero-shot) | macro-F1 | 0.52 | vs. 0.38 for a dedicated case-level baseline |
+| Efficiency vs. larger slide-level foundation models | compute | 272–2,155x lower | while matching models up to 9.4x larger |
+| Diagnostic-text retrieval | recall@1 | 75.6% | vs. 58.1% for the PRISM baseline model |
+| TNBC fine-tuning, subtyping / TIL grading | macro-F1 improvement | +0.16 / +0.11 | after fine-tuning on the 508-case TNBC cohort |
+
+Note: this is an unreviewed preprint. Unlike other preprints already in this catalogue, neither author has an identified Nature-portfolio publication (their prior work is concentrated in Medical Image Analysis, IEEE journals, and Mayo Clinic Proceedings Digital Health) — included here at the maintainer's explicit request despite not clearing the track-record bar otherwise applied to preprints in this file.
+
+</details>
+
+<a id="model-ofm-202608"></a>
+<details>
+<summary><b>oFM</b> — A Multimodal Foundation Model for Longitudinal Patient Representation and Scalable Insight Generation in Oncology <i>(arXiv 202608)</i></summary>
+
+**[A Multimodal Foundation Model for Longitudinal Patient Representation and Scalable Insight Generation in Oncology](https://arxiv.org/pdf/2608.24688v1)**
+
+*arXiv* · 202608 · [Eugene Vorontsov](https://scholar.google.com/citations?user=5o1gS_sAAAAJ) & [Siqi Liu](https://scholar.google.com/citations?user=ADyo_cAAAAAJ) (Tempus AI)
+
+| | |
+| --- | --- |
+| **Parameters** | 421M trained (episode encoder 358M, trajectory encoder 25.2M, heads/projectors 38.1M) + 5.1B frozen pathology encoder (PRISM2: Virchow2 tile encoder 632M, Perceiver + attention pooler 620M, Phi-3-Mini 3.8B) |
+| **Backbone** | Hierarchical multimodal Transformer: (1) an episode encoder — a fine-tuned GatorTron-base-2k clinical BERT (hidden dim 1024, max 2048 tokens) augmented with a Fourier Number Embedding (FoNE) pathway for lab/measurement values; (2) a frozen PRISM2 pathology slide encoder (Virchow2 tiles → Perceiver attention pooler → Phi-3-Mini) producing one 8192-d embedding per biospecimen, linearly projected to 1024-d; (3) a trajectory encoder — a 2-layer Transformer (16 heads, 4096-d feed-forward, rotary day-offset position encoding, modality-tagged tokens, FlashAttention, bidirectional self-attention) whose output CLS token is the patient-state embedding h(t*) ∈ R¹⁰²⁴ |
+| **Pre-training** | three-stage curriculum: TSDAE reconstruction, then masked/JEPA-style trajectory prediction<br>Stage I pretrains the episode encoder alone via Transformer-based Sequential Denoising Auto-Encoding (60% token dropout, autoregressive token + numeric reconstruction; decoder discarded afterward). Stage II freezes the episode and PRISM2 encoders and trains the trajectory encoder with masked episode/pathology reconstruction plus an I-JEPA-style anchor-conditioned joint-embedding objective (EMA teacher predicts a later patient state from a student view masked before an intervention anchor). Stage III unfreezes the episode encoder for end-to-end joint fine-tuning. |
+| **Training data** | Tempus de-identified multimodal real-world oncology corpus, partitioned by patient-ID hash<br>**1,672,203** patients total · **1,045,011** for Stage I · **386,382** (109,938 with H&E) for Stage II · **92,567** with paired DNA+RNA for Stage III · 445,804 deaths observed · 704,273 patients with ≥1 intervention |
+| **Downstream tasks** | prognostic prediction, treatment-benefit ranking, mechanism discovery<br>Linear probing for overall survival, progression-free survival and treatment-response AUC across tumor × therapy strata; Cox-based (UV-Cox) treatment-benefit ranking and per-arm prognostic C-index across 11 comparative-treatment cohorts (breast, colorectal, NSCLC, renal-cell, prostate, pan-cancer); an evidence-grounded temporal-graph framework linking downstream model outputs to clinical/biological mechanisms. |
+| **Modalities** | EHR/clinical text (daily "episodes": diagnoses, labs, medications, notes), DNA + RNA sequencing, H&E whole-slide pathology images |
+| **Code** | Not found; built on Tempus's proprietary de-identified patient corpus, no code or weights release mentioned |
+| **License** | CC-BY-NC-ND-4.0 (arXiv preprint) |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| Overall survival (linear probing) | mean AUC | 0.774 | vs. 0.563 for curated-feature baseline |
+| Progression-free survival (linear probing) | mean AUC | 0.688 | vs. 0.544 for baseline |
+| Treatment response, CR/PR vs. SD/PD (linear probing) | mean AUC | 0.585 | vs. 0.513 for baseline; beat baseline on 78% of strata (95% for OS/PFS) |
+| Treatment-benefit ranking, 11 cohorts | tAUTOC/SD | 4.61 | vs. 1.38 for baseline (does not clear its 1.85 permutation null); p = 0.0003; oFM wins in 9/11 cohorts |
+| Treatment-benefit ordering | pooled HRR | 0.671 | vs. 0.949 for baseline (lower is better); p = 0.0100 |
+
+</details>
 
 <a id="model-virtues-202608"></a>
 <details>
@@ -121,6 +370,66 @@ Click a model to expand its record.
 | Benchmark | Metric | Value | Note |
 | --- | --- | --- | --- |
 | Zero-shot, out-of-disease-chapter | C-index | 0.667 (95% CI 0.660–0.673) | vs. 0.632 (95% CI 0.625–0.639) demographic-only baseline; outperformed disease-specific models, multi-disease frameworks and tabular foundation models on both UK Biobank and the external All of Us cohort |
+
+</details>
+
+<a id="model-deepcomp-202607"></a>
+<details>
+<summary><b>DeepComp</b> — A multimodal deep learning model for preoperative prediction of post-operative complications in gastric cancer <i>(Ann. Oncol. 202607)</i></summary>
+
+**[A multimodal deep learning model for preoperative prediction of post-operative complications in gastric cancer](https://doi.org/10.1016/j.annonc.2026.07.004)**
+
+*Annals of Oncology* · 202607 · P. A. Ding & Q. Zhao · [doi:10.1016/j.annonc.2026.07.004](https://doi.org/10.1016/j.annonc.2026.07.004)
+
+| | |
+| --- | --- |
+| **Parameters** | Not disclosed (frozen MedGemma 1.5 vision encoder; trainable TabM tabular-fusion head size not stated) |
+| **Backbone** | Frozen MedGemma 1.5 medical vision-language foundation model as region-specific image encoder, feeding a TabM (parameter-efficient batch-ensembled tabular deep learning) backbone with two task-specific heads |
+| **Pre-training** | frozen foundation-model embeddings, supervised tabular fusion<br>MedGemma 1.5's vision encoder — externally pretrained on large-scale medical imaging data — is held frozen and extracts a 1152-dimensional embedding from each of five CT-derived regions per patient (target lesion, 5-mm peritumoral region, and three L3 body-composition compartments). Embeddings pass through a training-only feature-selection pipeline (intraclass-correlation filtering, bootstrap-LASSO, Spearman decorrelation), are concatenated with structured clinical variables, and fused in a TabM architecture; two heads are trained via focal loss (CD ≥II complication classification) and Cox partial-likelihood loss (overall survival), with 5-fold stratified cross-validation and no self-supervised pretraining of DeepComp's own parameters. |
+| **Training data** | 11-center Chinese multicenter cohort plus six prospective registered neoadjuvant trials<br>**5,237** patients with gastric adenocarcinoma (training n=1,398; two time-split internal validation sets n=350/362; two geographic external validation sets n=568/753; robot-assisted cohort n=529) · plus 6 registered trials (n=1,277 pooled) spanning neoadjuvant chemotherapy, chemoradiation and immunochemotherapy |
+| **Downstream tasks** | complication prediction, survival prediction<br>Preoperative prediction of Clavien–Dindo grade ≥II post-operative complications and overall survival; benchmarked against 9 clinical risk scores and 10 surgeons, and used in target-trial emulation of ICU monitoring, nutritional prehabilitation and minimally invasive triage strategies. |
+| **Modalities** | preoperative portal-venous-phase CT (target lesion region, peritumoral region, L3 skeletal muscle/subcutaneous/visceral adipose compartments), structured clinical variables |
+| **Code** | [github.com/hebeidpa/DeepComp](https://github.com/hebeidpa/DeepComp) (installation instructions, pretrained weights, inference code, evaluation scripts, example data) |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| CD ≥II complication, merged internal validation | AUC | 0.888 (95% CI 0.854–0.921) | vs. best clinical baseline, +15.3 points, p < 0.001 |
+| CD ≥II complication, 9 external cohorts | AUC | 0.824–0.869 | outperformed all 9 established clinical scores, p < 0.001 each |
+| Surgeon assistance | mean sensitivity of 10 surgeons | 47.1% → 87.9% | with DeepComp assistance, p < 0.001 |
+| Overall survival, pooled non-training cohorts | C-index | 0.766 | adjusted HR 3.08 per SD (95% CI 2.91–3.25) |
+| Overall survival by DeepComp risk quintile | 5-year survival | 97.5% (Q1) to 2.4% (Q5) | trend p < 0.001 |
+| Target-trial emulation interventions | absolute CD ≥II risk reduction | 5.9% / 20.6% / 11.7% | ICU monitoring / nutritional support+delayed surgery / minimally invasive triage; all p < 0.01, E-values 1.90–5.73 |
+
+</details>
+
+<a id="model-breast-cancer-prognostication-202605"></a>
+<details>
+<summary><b>Breast Cancer Prognostication AI</b> — Multi-modal AI for comprehensive breast cancer prognostication <i>(Nat. Commun. 202605)</i></summary>
+
+**[Multi-modal AI for comprehensive breast cancer prognostication](https://doi.org/10.1038/s41467-026-73088-y)**
+
+*Nature Communications* · 202605 · Jan Witowski & Krzysztof J. Geras · [doi:10.1038/s41467-026-73088-y](https://doi.org/10.1038/s41467-026-73088-y)
+
+| | |
+| --- | --- |
+| **Model** | No single model name stated |
+| **Parameters** | Not disclosed |
+| **Backbone** | A pan-cancer histopathology foundation model (Vision Transformer) for feature extraction, fused with structured clinical variables; exact fusion architecture not disclosed |
+| **Pre-training** | The histopathology Vision Transformer is self-supervised-pretrained on pan-cancer whole-slide images; resulting features are combined with clinical variables and trained/calibrated to predict recurrence and death (the specific downstream fusion/training method, e.g. Cox model vs. MLP, is not disclosed in accessible sources). |
+| **Training data** | 8,161 female breast cancer patients across 15 cohorts from 7 countries; 3,502 patients across 5 cohorts held out for evaluation only; a subset of 858 patients used for head-to-head comparison against Oncotype DX |
+| **Downstream tasks** | Prediction of breast cancer recurrence and death (disease-free interval as the primary endpoint), including performance within the triple-negative breast cancer (TNBC) subgroup. |
+| **Modalities** | H&E-stained whole-slide histopathology images, structured clinical variables |
+| **Code** | Not found; no repository or weights link located |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| Pooled evaluation cohorts | C-index | 0.71 [0.68–0.75] | HR 3.63 [3.02–4.37], p < 0.001 |
+| Head-to-head vs. Oncotype DX (n=858) | C-index | 0.67 [0.61–0.74] vs. 0.61 [0.49–0.73] | AI vs. Oncotype DX; combined multivariate HR 3.11 [1.91–5.09], p < 0.001 |
+| TNBC subgroup | C-index | 0.71 [0.62–0.81] | HR 3.81 [2.35–6.17], p = 0.02 |
 
 </details>
 
@@ -451,7 +760,7 @@ Click a model to expand its record.
 
 | | |
 | --- | --- |
-| **Parameters** | ~1B (unconfirmed) |
+| **Parameters** | ~1B |
 | **Backbone** | Transformer fusing three frozen pretrained foundation encoders — Llama-3.2 (text), V-JEPA 2 (video), Wav2Vec-BERT (audio) |
 | **Pre-training** | frozen encoders, supervised fusion<br>The three backbone encoders (Llama-3.2, V-JEPA 2, Wav2Vec-BERT) are used frozen from their own independent pretraining; only TRIBE's fusion transformer is trained, via supervised regression against recorded whole-brain (1000-parcel) fMRI BOLD signal — this paper performs no new self-supervised pretraining. |
 | **Training data** | Courtois NeuroMod dataset<br>fMRI recordings across ~700 individuals |

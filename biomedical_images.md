@@ -4,7 +4,7 @@ Ultrasound, microscopy, retinal imaging, optical coherence tomography (OCT), der
 
 **Maintainers:** @Terry Fu · [Zaiyou He](https://github.com/zaiyouzy) ([LinkedIn](https://www.linkedin.com/in/zaiyouhe))
 
-**15 papers** · **Last updated: 2026-08** · [Back to index](README.md)
+**28 papers** · **Last updated: 2026-12** · [Back to index](README.md)
 
 ## Paper overview
 
@@ -12,13 +12,26 @@ Click a model name to jump to its expandable record. `Not reported` means that n
 
 | Date | Model | Venue | Modality | Training data | Model size | Training / adaptation | Downstream tasks |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 202608 | [VirTues](#model-virtues-202608) | Nature | Spatial proteomics, multiplex tissue imaging | 3,102 patients in 15 IMC cohorts (core pretraining); extended evaluation across >5,100 patients | 43.4M (official weights) | masked marker-space reconstruction with marker and spatial attention; ESM-2 marker embeddings | virtual staining, cell and niche analysis, retrieval, biomarker discovery, patient stratification |
-| 202608 | [ULTRA](#model-ultra-202608) | Cell | SRS, virtual H&E, 3D histology | component-specific paired/unpaired datasets; 17-patient clinical validation | 29.8M diffusion U-Net; 2.0M virtual-stain G; 11.4M protein G; 28.3M 3D CNN (computed) | diffusion restoration, paired cGAN translation, semi-supervised CycleGAN staining, supervised 3D classification | restoration, virtual staining, protein prediction, 3D tumor mapping |
-| 202607 | [Retina4IRD](#model-retina4ird-202607) | Nat. Med. | CFP, OCT | 1,137 development patients / 2,197 eyes; 1,843 patients / 3,376 eyes overall | 303.3M per CFP/OCT ViT-L model (computed); stacking model not included | separate RETFound-initialized CFP and OCT models fine-tuned for 17 genotypes; prediction stacking with clinical metadata | genotype ranking, clinician decision support, management planning |
-| 202607 | [MLLM-EDR](#model-mllm-edr-202607) | Nat. Commun. | Endoscopy, text | 203,838 images and 4,461 reports; 1,839 patients in primary training split | ≥2.7B decoder; exact full-system total not reported | trainable CLIP vision encoder, frozen CLIP text encoder, multitask contrastive/classification losses; rank-16 LoRA on OPT-2.7B decoder | anatomical and mucosal recognition, 19-disease diagnosis, report generation |
-| 202606 | [AIOC](#model-aioc-202606) | Nat. Commun. | Fetal ultrasound | 28,994-image internal cohort plus 16,145 external/early images; 9,215 fetuses total | 12.7M detector + 20.6M classifier (official ONNX weights) | joint rotated-box YOLOX structure detection and MILA/LSTM four-view classification; no external pretraining reported | structure detection, standard-view classification, case-level cleft diagnosis, education |
+| 202611 | [RobPicker](#model-robpicker-202611) | Nat. Methods | Cryo-electron tomography | Annotated cryo-ET datasets D1–D5 and the CZII benchmark; splits vary by benchmark | Configuration dependent; no single verified count | Meta-learning corrects noisy annotations and upweights small or rare particles during segmentation training | Macromolecule localization and particle picking |
+| 202611 | [RetiME](#model-retime-202611) | Nat. Biomed. Eng. | Color fundus photography | UK Biobank fundus images linked to death-registry outcomes; external evaluation on SEED, UEMS and AREDS | Not reported for the adapted system | LoRA adapts RetiZero to cumulative mortality targets derived from Gompertz models; predicted curves are used to model individual lifespan trajectories | Mortality-risk estimation, ageing trajectories and disease-risk stratification |
+| 202611 | [GlioTrace](#model-gliotrace-202611) | Nat. Commun. | Time-lapse confocal fluorescence microscopy | Morphology dataset: 7,800 manually curated cell images from six patient-derived models, split into train, validation and test | No verified system-wide count | Supervised six-class morphology classification with stratified splits and oversampling; tracked cells feed probabilistic transition modeling | Single-cell tracking, invasion phenotype classification and state-transition analysis |
+| 202610 | [DeepCellMorpho](#model-deepcellmorpho-202610) | Nat. Methods | High-content fluorescence microscopy, Cell Painting | JUMP–Cell Painting: approximately 1.77 million five-channel images covering 119,876 compounds from seven laboratories | No verified count per released variant | Compare DINO self-distillation, MAE and iTPN masked modeling, and hybrid DINOv2 on a shared multi-channel ViT backbone | Morphological profiling, perturbation retrieval and image-based phenotype representation |
+| 202610 | [EndoRare](#model-endorare-202610) | Nat. Commun. | Gastrointestinal endoscopy | One reference endoscopy image per synthesis example; evaluation spans four rare lesion types | Not reported for the complete framework | Optimizes a lesion prototype embedding from a reference image and varies non-diagnostic attributes to generate diverse examples | Rare-lesion image synthesis, downstream diagnostic augmentation and exploratory reader training |
+| 202610 | [Autonomous liver ultrasound robot](#model-autonomous-liver-ultrasound-robot-202610) | Nat. Commun. | B-mode ultrasound | 641 expert demonstrations across four standard planes, comprising 186,700 image–pose–force triplets | Not reported for the complete control policy | Imitation learning from sonographer trajectories; conditional diffusion predicts multi-step probe poses and force commands | Autonomous acquisition of standard liver sonography planes |
+| 202610 | [ETSAM](#model-etsam-202610) | Nat. Commun. | Cryo-electron tomography | Training: 83 experimental and 28 PolNet-simulated tomograms; independent test: 17 experimental tomograms | No verified count for the full two-stage system | Initialize both stages from SAM2.1 Base+ and fine-tune for membrane segmentation using consecutive tomogram slices | Cell-membrane segmentation in cryo-electron tomograms |
+| 202610 | [Fast-MoNaLISA / RESOLFT](#model-fast-monalisa-resolft-202610) | Nat. Commun. | Live-cell fluorescence nanoscopy | Task-specific fluorescence microscopy recordings; sparse inputs for upsampling derived from densely sampled reference images | Configuration dependent; no verified single count | HDN variants restore low-signal images; the upsampling network learns to reconstruct sparse scans using single-frame or temporal context | Low-light denoising and faster live-cell time-lapse reconstruction |
+| 202610 | [Visionary AI](#model-visionary-ai-202610) | Nat. Biotechnol. | Ultrawidefield fundus photography | Development cohort: 1,267 pregnancies; independent external validation at NYU | Not reported for the complete system | Segment retinal vessels, extract topological and geometric graph features, and fit a stability-optimized ensemble for risk prediction | Early risk prediction for preeclampsia and hypertensive disorders of pregnancy |
+| 202609 | [AI4AB](#model-ai4ab-202609) | Nat. Commun. | Brightfield microscopy, high-content screening | 22 antibiotics × 4 concentrations + DMSO across 4 biological-replicate plates (89 classes; 3 train / 1 held out per split); as few as 8 images per condition in the data-efficiency experiment | 5,444,029 (official safetensors weights) | ImageNet-pretrained EfficientNet-B0 fine-tuned with 89-class cross-entropy; nine tile embeddings averaged before classification | treatment and sub-MIC classification, unseen-drug MoA assignment, novel-MoA detection |
+| 202608 | [SFibAI](#model-sfibai-202608) | Nat. Commun. | Ultrasound, liver fibrosis | 9,588 participants / 167,702 images; train: 8,629 / 150,891; independent test: 959 / 16,811 | Not reported | end-to-end ResNet-50 ordinal training with local-KL + expected-score MSE + clinical-boundary loss; class-frequency-aware ROI crops | fine-grained fibrosis grading and F0–F3 mapping, screening and follow-up, Windows/Android deployment |
+| 202608 | [RETFound age model](#model-retfound-age-model-202608) | Nat. Commun. | Color fundus photography | UK Biobank cross-validation cohort: 130,360 images / 71,343 participants; Rotterdam external validation: 10,354 images / 4,757 participants | 303.3M RETFound ViT-L/16 encoder (computed); regression head additional | RETFound CFP checkpoint fine-tuned end-to-end for age regression with participant-level five-fold splits; combined and sex-specific models; bias correction | age prediction, retinal age gap, disease-risk association, GWAS, sex-specific analysis |
+| 202608 | [VirTues](#model-virtues-202608) | Nature | Spatial proteomics, multiplex tissue imaging | 3,102 patients in 15 IMC cohorts (core pretraining); extended multi-technology corpus: >5,100 patients | 43.4M (official weights) | masked marker-space reconstruction with marker and spatial attention; ESM-2 marker embeddings | virtual staining, cell and niche analysis, retrieval, biomarker discovery, patient stratification |
+| 202608 | [ULTRA](#model-ultra-202608) | Cell | SRS, virtual H&E, 3D histology | component-specific training datasets for restoration, translation, staining and segmentation | 29.8M diffusion U-Net; 2.0M virtual-stain G; 11.4M protein G; 28.3M 3D CNN (computed) | diffusion restoration, paired cGAN translation, semi-supervised CycleGAN staining, supervised 3D classification | restoration, virtual staining, protein prediction, 3D tumor mapping |
+| 202607 | [Retina4IRD](#model-retina4ird-202607) | Nat. Med. | CFP, OCT | Development: 1,137 patients / 2,197 eyes; development and external evaluation combined: 1,843 patients / 3,376 eyes | 303.3M per CFP/OCT ViT-L model (computed); stacking model not included | separate RETFound-initialized CFP and OCT models fine-tuned for 17 genotypes; prediction stacking with clinical metadata | genotype ranking, clinician decision support, management planning |
+| 202607 | [MLLM-EDR](#model-mllm-edr-202607) | Nat. Commun. | Endoscopy, text | Training: TJ-EGD participant-level training split; full study: 203,838 images and 4,461 reports | ≥2.7B decoder; exact full-system total not reported | trainable CLIP vision encoder, frozen CLIP text encoder, multitask contrastive/classification losses; rank-16 LoRA on OPT-2.7B decoder | anatomical and mucosal recognition, 19-disease diagnosis, report generation |
+| 202606 | [AIOC](#model-aioc-202606) | Nat. Commun. | Fetal ultrasound | OC-6000 development cohort: 28,994 images (80/10/10 case split); external validation: 16,145 images | 12.7M detector + 20.6M classifier (official ONNX weights) | joint rotated-box YOLOX structure detection and MILA/LSTM four-view classification; no external pretraining reported | structure detection, standard-view classification, case-level cleft diagnosis, education |
 | 202605 | [MouseMapper](#model-mousemapper-202605) | Nature | 3D light-sheet microscopy | module-specific nerve, immune-cell, organ and tissue annotations | 31.4M VesselFM/DynUNet (computed); tissue nnU-Nets configuration dependent | VesselFM transfer with distillation or encoder freezing; supervised nnU-Net tissue models | nerve, immune-cell, organ and tissue mapping across whole bodies |
 | 202605 | [MicroSplit](#model-microsplit-202605) | Nat. Methods | Fluorescence microscopy | 14 named datasets; 24 2D + 6 3D primary tasks | Task/configuration dependent; not reported | dedicated variational splitting encoder-decoder per task; supervised semantic separation with co-learned denoising | 2–4-way semantic unmixing, denoising, uncertainty maps, artifact removal |
+| 202604 | [OCTCube-M](#model-octcube-m-202604) | Nat. Biomed. Eng. | 3D OCT, En face retinal imaging | OCTCube: 26,605 OCT volumes (1.62M slices); IR and EF variants use additional paired retinal images | No verified count per released variant | Pretrain base OCTCube on volumetric OCT; use COEP contrastive learning to align OCT with infrared and other en face images | Retinal disease prediction, cross-modality retrieval and geographic atrophy progression |
 | 202604 | [BUSGen](#model-busgen-202604) | Nat. Biomed. Eng. | Breast ultrasound | BUS-3.5M: >3.5M images from 5,907 examinations and 4,636 patients | Not publicly verifiable | conditional DDPM pretraining; frozen backbone with LoRA adapters for downstream BUS-DMs | screening, diagnosis, prognosis |
 | 202604 | [Reti-Pioneer](#model-reti-pioneer-202604) | Nat. Med. | Color fundus photography, clinical variables | 107,730 images from 53,865 individuals | 303.3M RETFound + 86.9M Swin V2-B (computed); ViM-S and fusion heads additional | bilateral features from RETFound, Swin V2-B and ViM-S fused with image-quality and clinical metadata | six-disease screening and 5-/10-year risk prediction |
 | 202603 | [FluoResFM](#model-fluoresfm-202603) | Nat. Commun. | Fluorescence microscopy, text prompts | 4,303,086 paired patches across 3 restoration tasks and >20 structures | 683.7M U-Net; 6,721 parameters adapted for new tasks (computed; text encoder excluded) | paired L1 restoration with frozen BiomedCLIP prompt embeddings; new-task tuning limited to input/output blocks | denoising, deconvolution, multi-scale super-resolution and four additional restoration settings |
@@ -31,6 +44,351 @@ Click a model name to jump to its expandable record. `Not reported` means that n
 ## Details
 
 ### 2026 additions
+
+<a id="model-robpicker-202611"></a>
+<details>
+<summary><b>RobPicker</b> — RobPicker: a meta-learning framework for robust identification of macromolecules in cryo-electron tomograms <i>(Nat. Methods 2026-11)</i></summary>
+
+**[RobPicker: a meta-learning framework for robust identification of macromolecules in cryo-electron tomograms](https://www.nature.com/articles/s41592-026-03250-3)**
+
+*Nature Methods* · 2026-11 · [doi:10.1038/s41592-026-03250-3](https://doi.org/10.1038/s41592-026-03250-3)
+
+| | |
+| --- | --- |
+| **Model** | RobPicker |
+| **Model type** | Particle-picking framework |
+| **Backbone** | Configurable 3D segmentation network with meta-learning modules and coordinate extraction |
+| **Model size** | Configuration dependent; no single verified count |
+| **Training / adaptation** | Meta-learning corrects noisy annotations and upweights small or rare particles during segmentation training |
+| **Training data** | Annotated cryo-ET datasets D1–D5 and the CZII benchmark; splits vary by benchmark |
+| **Downstream tasks** | Macromolecule localization and particle picking |
+| **Modalities** | `Cryo-electron tomography` |
+| **Code** | [https://github.com/RobPicker/CryoET-RobPicker](https://github.com/RobPicker/CryoET-RobPicker) |
+| **Reproducibility code** | [https://doi.org/10.5281/zenodo.22261457](https://doi.org/10.5281/zenodo.22261457) |
+
+> **Verification note:** The official example uses a ResNet-34 configuration. Treat benchmark-specific backbones and scores separately; Fig. 2 uses F1, whereas the CZII comparison in Fig. 3 uses F4.
+
+</details>
+
+<a id="model-retime-202611"></a>
+<details>
+<summary><b>RetiME</b> — Re-timing mortality risk through individualized modelling of lifespan trajectories <i>(Nat. Biomed. Eng. 2026-11)</i></summary>
+
+**[Re-timing mortality risk through individualized modelling of lifespan trajectories](https://www.nature.com/articles/s41551-026-01822-4)**
+
+*Nature Biomedical Engineering* · 2026-11 · [doi:10.1038/s41551-026-01822-4](https://doi.org/10.1038/s41551-026-01822-4)
+
+| | |
+| --- | --- |
+| **Model** | RetiME |
+| **Model type** | Retinal-image risk prediction system |
+| **Backbone** | RetiZero foundation model adapted for annual cumulative mortality probability prediction |
+| **Model size** | Not reported for the adapted system |
+| **Training / adaptation** | LoRA adapts RetiZero to cumulative mortality targets derived from Gompertz models; predicted curves are used to model individual lifespan trajectories |
+| **Training data** | UK Biobank fundus images linked to death-registry outcomes; external evaluation on SEED, UEMS and AREDS |
+| **Downstream tasks** | Mortality-risk estimation, ageing trajectories and disease-risk stratification |
+| **Modalities** | `Color fundus photography` |
+| **Code** | [https://github.com/xt0402/RetiME](https://github.com/xt0402/RetiME) |
+
+> **Verification note:** The released code expects separate RETFound and RetiZero initialization checkpoints. The training targets use linked registry data; the image model takes retinal photographs as input.
+
+</details>
+
+<a id="model-gliotrace-202611"></a>
+<details>
+<summary><b>GlioTrace</b> — Reconstructing the single-cell spatiotemporal dynamics of glioblastoma invasion <i>(Nat. Commun. 2026-11)</i></summary>
+
+**[Reconstructing the single-cell spatiotemporal dynamics of glioblastoma invasion](https://www.nature.com/articles/s41467-026-78908-9)**
+
+*Nature Communications* · 2026-11 · [doi:10.1038/s41467-026-78908-9](https://doi.org/10.1038/s41467-026-78908-9)
+
+| | |
+| --- | --- |
+| **Model** | GlioTrace |
+| **Model type** | Cell tracking and morphology analysis system |
+| **Backbone** | Modular detection and tracking pipeline with a CNN morphology classifier and covariate hidden Markov models |
+| **Model size** | No verified system-wide count |
+| **Training / adaptation** | Supervised six-class morphology classification with stratified splits and oversampling; tracked cells feed probabilistic transition modeling |
+| **Training data** | Morphology dataset: 7,800 manually curated cell images from six patient-derived models, split into train, validation and test |
+| **Downstream tasks** | Single-cell tracking, invasion phenotype classification and state-transition analysis |
+| **Modalities** | `Time-lapse confocal fluorescence microscopy` |
+| **Code** | [https://github.com/Gliomethods/GlioTrace](https://github.com/Gliomethods/GlioTrace) |
+| **Data** | [https://doi.org/10.5281/zenodo.21981544](https://doi.org/10.5281/zenodo.21981544) |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| Cell morphology classifier | overall accuracy | 87% | Five biological classes and one crowded/outlier class |
+
+> **Verification note:** The codebase includes separate analysis components. The Zenodo link provides a subset of the time-lapse image data.
+
+</details>
+
+<a id="model-deepcellmorpho-202610"></a>
+<details>
+<summary><b>DeepCellMorpho</b> — Advancing morphological profiling with self-supervised learning through comparative insights into representation learning of cellular perturbations <i>(Nat. Methods 2026-10)</i></summary>
+
+**[Advancing morphological profiling with self-supervised learning through comparative insights into representation learning of cellular perturbations](https://www.nature.com/articles/s41592-026-03270-z)**
+
+*Nature Methods* · 2026-10 · [doi:10.1038/s41592-026-03270-z](https://doi.org/10.1038/s41592-026-03270-z)
+
+| | |
+| --- | --- |
+| **Model** | DeepCellMorpho |
+| **Model type** | Collection of pretrained image encoders and comparative benchmark |
+| **Backbone** | Multi-channel ViT-B/16 backbone shared across four pretraining approaches |
+| **Model size** | No verified count per released variant |
+| **Training / adaptation** | Compare DINO self-distillation, MAE and iTPN masked modeling, and hybrid DINOv2 on a shared multi-channel ViT backbone |
+| **Training data** | JUMP–Cell Painting: approximately 1.77 million five-channel images covering 119,876 compounds from seven laboratories |
+| **Downstream tasks** | Morphological profiling, perturbation retrieval and image-based phenotype representation |
+| **Modalities** | `High-content fluorescence microscopy`, `Cell Painting` |
+| **Code / weights** | [https://github.com/johnsonandjohnson/DeepCellMorpho](https://github.com/johnsonandjohnson/DeepCellMorpho) |
+| **Data** | [https://registry.opendata.aws/cellpainting-gallery/](https://registry.opendata.aws/cellpainting-gallery/) |
+
+> **Verification note:** The public repository provides pretrained feature extractors and inference code. The JUMP–Cell Painting dataset is cpg0016 in the Cell Painting Gallery.
+
+</details>
+
+<a id="model-endorare-202610"></a>
+<details>
+<summary><b>EndoRare</b> — One-shot synthesis of rare gastrointestinal lesions improves diagnostic accuracy and clinical training <i>(Nat. Commun. 2026-10)</i></summary>
+
+**[One-shot synthesis of rare gastrointestinal lesions improves diagnostic accuracy and clinical training](https://www.nature.com/articles/s41467-026-78492-y)**
+
+*Nature Communications* · 2026-10 · [doi:10.1038/s41467-026-78492-y](https://doi.org/10.1038/s41467-026-78492-y)
+
+| | |
+| --- | --- |
+| **Model** | EndoRare |
+| **Model type** | One-shot image synthesis framework |
+| **Backbone** | Language-guided concept disentanglement and latent diffusion generation |
+| **Model size** | Not reported for the complete framework |
+| **Training / adaptation** | Optimizes a lesion prototype embedding from a reference image and varies non-diagnostic attributes to generate diverse examples |
+| **Training data** | One reference endoscopy image per synthesis example; evaluation spans four rare lesion types |
+| **Downstream tasks** | Rare-lesion image synthesis, downstream diagnostic augmentation and exploratory reader training |
+| **Modalities** | `Gastrointestinal endoscopy` |
+| **Code** | [https://github.com/Jia7878/EndoRare](https://github.com/Jia7878/EndoRare) |
+
+> **Verification note:** The one-shot input describes the lesion adaptation stage. The public code also exposes a separate diffusion fine-tuning branch. The reader study evaluates image-level recognition.
+
+</details>
+
+<a id="model-autonomous-liver-ultrasound-robot-202610"></a>
+<details>
+<summary><b>Autonomous liver ultrasound robot</b> — A lightweight portable ultrasound robot for autonomous liver sonography <i>(Nat. Commun. 2026-10)</i></summary>
+
+**[A lightweight portable ultrasound robot for autonomous liver sonography](https://www.nature.com/articles/s41467-026-79007-5)**
+
+*Nature Communications* · 2026-10 · [doi:10.1038/s41467-026-79007-5](https://doi.org/10.1038/s41467-026-79007-5)
+
+| | |
+| --- | --- |
+| **Model** | Autonomous liver ultrasound robot |
+| **Model type** | AI-guided ultrasound acquisition system |
+| **Backbone** | Image, probe-pose and contact-force fusion with a conditional diffusion action generator |
+| **Model size** | Not reported for the complete control policy |
+| **Training / adaptation** | Imitation learning from sonographer trajectories; conditional diffusion predicts multi-step probe poses and force commands |
+| **Training data** | 641 expert demonstrations across four standard planes, comprising 186,700 image–pose–force triplets |
+| **Downstream tasks** | Autonomous acquisition of standard liver sonography planes |
+| **Modalities** | `B-mode ultrasound` |
+| **Code** | [https://github.com/Lthinker/Expert-level-liver-ultrasoud-robot](https://github.com/Lthinker/Expert-level-liver-ultrasoud-robot) |
+
+> **Verification note:** Independent clinical evaluation covered 121 participants at two sites (102 healthy participants and 19 patients). The human-participant raw data are restricted.
+
+</details>
+
+<a id="model-etsam-202610"></a>
+<details>
+<summary><b>ETSAM</b> — ETSAM: effectively segmenting cell membranes in cryo-electron tomograms <i>(Nat. Commun. 2026-10)</i></summary>
+
+**[ETSAM: effectively segmenting cell membranes in cryo-electron tomograms](https://www.nature.com/articles/s41467-026-77962-7)**
+
+*Nature Communications* · 2026-10 · [doi:10.1038/s41467-026-77962-7](https://doi.org/10.1038/s41467-026-77962-7)
+
+| | |
+| --- | --- |
+| **Model** | ETSAM |
+| **Model type** | Cell-membrane segmentation model |
+| **Backbone** | Two-stage SAM2.1 Base+ adaptation for serial tomogram slices |
+| **Model size** | No verified count for the full two-stage system |
+| **Training / adaptation** | Initialize both stages from SAM2.1 Base+ and fine-tune for membrane segmentation using consecutive tomogram slices |
+| **Training data** | Training: 83 experimental and 28 PolNet-simulated tomograms; independent test: 17 experimental tomograms |
+| **Downstream tasks** | Cell-membrane segmentation in cryo-electron tomograms |
+| **Modalities** | `Cryo-electron tomography` |
+| **Code** | [https://github.com/jianlin-cheng/ETSAM](https://github.com/jianlin-cheng/ETSAM) |
+| **Weights** | [https://doi.org/10.5281/zenodo.17571925](https://doi.org/10.5281/zenodo.17571925) |
+
+> **Verification note:** The published checkpoints correspond to the two stages. Component and system parameter counts require separate verification.
+
+</details>
+
+<a id="model-fast-monalisa-resolft-202610"></a>
+<details>
+<summary><b>Fast-MoNaLISA / RESOLFT</b> — Time-lapse RESOLFT nanoscopy empowered by deep learning <i>(Nat. Commun. 2026-10)</i></summary>
+
+**[Time-lapse RESOLFT nanoscopy empowered by deep learning](https://www.nature.com/articles/s41467-026-78580-z)**
+
+*Nature Communications* · 2026-10 · [doi:10.1038/s41467-026-78580-z](https://doi.org/10.1038/s41467-026-78580-z)
+
+| | |
+| --- | --- |
+| **Model** | Fast-MoNaLISA / RESOLFT |
+| **Model type** | Denoising and sparse-acquisition reconstruction workflow |
+| **Backbone** | Hierarchical DivNoising denoiser and a separate upsampling network for Fast-MoNaLISA |
+| **Model size** | Configuration dependent; no verified single count |
+| **Training / adaptation** | HDN variants restore low-signal images; the upsampling network learns to reconstruct sparse scans using single-frame or temporal context |
+| **Training data** | Task-specific fluorescence microscopy recordings; sparse inputs for upsampling derived from densely sampled reference images |
+| **Downstream tasks** | Low-light denoising and faster live-cell time-lapse reconstruction |
+| **Modalities** | `Live-cell fluorescence nanoscopy` |
+| **Code** | [https://github.com/GuillaumeMinet/LISAI-resolft](https://github.com/GuillaumeMinet/LISAI-resolft) |
+| **Weights / example data** | [https://doi.org/10.5281/zenodo.22877255](https://doi.org/10.5281/zenodo.22877255) |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| Reduced-light RESOLFT | time-lapse duration | Up to about 5× longer | Denoising demonstration |
+| Fast-MoNaLISA | acquisition speed | Up to 4× | Sparse-scan reconstruction demonstration |
+
+> **Verification note:** The two reported gains describe separate experiments. The archive includes training data, trained models and the data presented in the paper.
+
+</details>
+
+<a id="model-visionary-ai-202610"></a>
+<details>
+<summary><b>Visionary AI</b> — Decoding systemic vascular health and hypertensive disorders in pregnancy through retinal imaging and Visionary AI <i>(Nat. Biotechnol. 2026-10)</i></summary>
+
+**[Decoding systemic vascular health and hypertensive disorders in pregnancy through retinal imaging and Visionary AI](https://www.nature.com/articles/s41587-026-03303-0)**
+
+*Nature Biotechnology* · 2026-10 · [doi:10.1038/s41587-026-03303-0](https://doi.org/10.1038/s41587-026-03303-0)
+
+| | |
+| --- | --- |
+| **Model** | Visionary AI |
+| **Model type** | Interpretable retinal vascular risk prediction system |
+| **Backbone** | Dedicated vessel segmentation network, graph-based vascular feature extraction and risk-prediction ensemble |
+| **Model size** | Not reported for the complete system |
+| **Training / adaptation** | Segment retinal vessels, extract topological and geometric graph features, and fit a stability-optimized ensemble for risk prediction |
+| **Training data** | Development cohort: 1,267 pregnancies; independent external validation at NYU |
+| **Downstream tasks** | Early risk prediction for preeclampsia and hypertensive disorders of pregnancy |
+| **Modalities** | `Ultrawidefield fundus photography` |
+| **Code** | [https://github.com/Shenhav-Lab/Visionary-AI-HDP](https://github.com/Shenhav-Lab/Visionary-AI-HDP) |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| Independent external cohort | Preeclampsia AUROC / average precision | 0.81 / 0.68 | Model transferred without retraining |
+
+> **Verification note:** The linked repository is the analysis code identified by the paper. The scope of the released vessel-segmentation weights has not been verified.
+
+</details>
+
+<a id="model-ai4ab-202609"></a>
+<details>
+<summary><b>AI4AB</b> — Deep learning recognises antibiotic modes of action from brightfield images <i>(Nat. Commun. 2026-09)</i></summary>
+
+**[Deep learning recognises antibiotic modes of action from brightfield images](https://www.nature.com/articles/s41467-026-76355-0)**
+
+*Nature Communications* · 2026-09 · Daniel Krentzel & Christophe Zimmer · [doi:10.1038/s41467-026-76355-0](https://doi.org/10.1038/s41467-026-76355-0)
+
+| | |
+| --- | --- |
+| **Model** | AI4AB |
+| **Model type** | Supervised image classifier for bacterial phenotypic profiling (not a foundation model) |
+| **Backbone** | EfficientNet-B0 convolutional backbone; each 2,160×2,160-pixel field of view is split into nine tiles that share the same filters, and tile embeddings are aggregated (avg-pool, 1,280-dimensional features) before the classifier |
+| **Model size** | **5,444,029 parameters (5.44M)**, counted from the official released safetensors weight metadata for the brightfield, single-channel, 89-class configuration. |
+| **Training / adaptation** | Supervised fine-tuning of an **ImageNet-pretrained EfficientNet-B0** from brightfield image tiles, using cross-entropy over the 89 drug–concentration classes. Each field of view is split into nine tiles processed by the shared backbone; the 1,280-dimensional tile embeddings are averaged before the classifier. No fluorescent channels are required for the headline brightfield model. |
+| **Training data** | Four 96-well plates of *Escherichia coli* exposed to 22 reference antibiotics at 0.125×, 0.25×, 0.5× and 1× IC50 plus a DMSO control (89 classes). Fields of view are 2,160×2,160 pixels (139.32×139.32 µm) acquired with a 63× water-immersion objective; the four independently grown biological-replicate plates with randomised layouts are used in cross-validation, with three for training and one held out for testing per split. In the data-efficiency experiment, the model retains mode-of-action information with as few as **eight images per treatment condition**. |
+| **Downstream tasks** | Distinguishing individual antibiotic treatments, detecting drug exposure at subinhibitory concentrations, assigning unseen drugs to a known mode of action, flagging compounds with a novel mode of action, and embedding-based phenotypic comparison for antibiotic discovery |
+| **Modalities** | `brightfield microscopy`, `high-content screening` |
+| **Code** | [github.com/krentzd/ai4ab](https://github.com/krentzd/ai4ab) |
+| **Code / models** | [Zenodo software record](https://doi.org/10.5281/zenodo.22093635) |
+| **Weights** | [huggingface.co/krentzd/ai4ab](https://huggingface.co/krentzd/ai4ab) |
+| **Data** | [BioImage Archive S-BIAD1851](https://www.ebi.ac.uk/biostudies/BioImages/studies/S-BIAD1851) · [Zenodo embeddings, predictions and source data](https://doi.org/10.5281/zenodo.20529251) |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| Brightfield-only, four held-out plate splits | well-level mode-of-action accuracy | 95.7% ± 3.6% | Mean ± standard deviation, Fig. 3c |
+| Unseen-drug leave-one-compound-out evaluation | k-NN mode-of-action accuracy at IC50 | 75.0 ± 4.1% | mode of action represented by at least one training compound |
+| Novel mode-of-action detection | AUC | 0.75–0.94 | five of six modes of action; PBP3 is the exception (0.38) |
+
+> **Verification note:** Architecture, training design and performance were checked against the final Nature Communications article and supplementary information. The 5.44M model size comes from the official safetensors metadata, and the official code confirms ImageNet initialisation and nine-tile aggregation. AI4AB is the name used by the authors' official code and weights release; released weights also include *Klebsiella pneumoniae* and multi-channel variants.
+
+</details>
+
+<a id="model-sfibai-202608"></a>
+<details>
+<summary><b>SFibAI</b> — Deep learning for precision grading of Schistosoma japonicum-induced liver fibrosis in ultrasound images <i>(Nat. Commun. 2026-08)</i></summary>
+
+**[Deep learning for precision grading of Schistosoma japonicum-induced liver fibrosis in ultrasound images](https://www.nature.com/articles/s41467-026-76287-9)**
+
+*Nature Communications* · 2026-08 · Ziyang Xu & Tieyong Zeng · [doi:10.1038/s41467-026-76287-9](https://doi.org/10.1038/s41467-026-76287-9)
+
+| | |
+| --- | --- |
+| **Model** | SFibAI |
+| **Model type** | Ordinal ultrasound image-grading system for liver fibrosis (not a foundation model) |
+| **Backbone** | ResNet-50 (official default) with the final fully connected layer replaced by a 36-unit ordinal output head |
+| **Model size** | **Not reported.** The official implementation defaults to a ResNet-50 backbone with a 36-unit output head, but neither the article material reviewed nor the repository states a parameter count, and the manuscript checkpoint is not released. |
+| **Training / adaptation** | Supervised end-to-end training of the ResNet-50 ordinal head with a hybrid loss combining local KL divergence over soft ordinal labels, MSE of the expected clinical score and a clinical-boundary penalty (weights 1.0/0.02/0.02); AdamW at 1e-4 for 120 epochs, batch 32, StepLR (step 15, gamma 0.6), optional mixed precision and distributed training. Augmentation includes gamma correction, horizontal flip, HSV saturation/value jitter, RGB contrast/brightness, Gaussian noise and class-frequency-aware ROI random crops (3–10 per annotated training image). |
+| **Training data** | Multicentre cohort of **9,588 participants and 167,702 ultrasound images** from 20 centres, 26 B-mode devices and 10 endemic counties. The participant-level split contains **8,629 participants / 150,891 training images** and **959 participants / 16,811 independent test images**, labelled on a 36-level ordinal scale (0.0–3.5) mapping to F0–F3. The full dataset is not redistributed; 500 pre-segmented sample images are released. |
+| **Downstream tasks** | Fine-grained fibrosis-score grading on a 36-level 0.0–3.5 scale, mapping to the four clinical grades F0–F3, for scalable ultrasound screening and follow-up; a deployable build runs on Windows and Android devices in under 400 ms per image |
+| **Modalities** | `ultrasound`, `liver fibrosis` |
+| **Code** | [github.com/StatXzy7/SFibAI](https://github.com/StatXzy7/SFibAI) |
+| **Data** | [500 pre-segmented sample images](https://github.com/StatXzy7/SFibAI/tree/main/data/seg_samples_500); the full multicentre dataset is not redistributed |
+| **Reproducibility code** | [archived release on Zenodo](https://doi.org/10.5281/zenodo.20628823) |
+| **Weights** | Not publicly released; the manuscript checkpoint is not included in the repository |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| Independent multicentre test set | predictions within 0.5 grades | 93.9% | 16,811 held-out images |
+| Independent multicentre test set | mean absolute error | 0.116 | 36-level 0.0–3.5 scale |
+| Deployed Windows/Android build | inference time | < 400 ms per image | reported in the article abstract |
+
+> **Verification note:** Scope, first-online date, participant-level split, training procedure and performance were checked against the final Nature Communications article, supplementary information and official code. Model size is not reported and the manuscript checkpoint is not released, so no parameter count is inferred. SFibAI is the name used by the official repository.
+
+</details>
+
+<a id="model-retfound-age-model-202608"></a>
+<details>
+<summary><b>RETFound age model</b> — Deep learning aging marker from retinal images unveils sex-specific clinical and genetic signatures <i>(Nat. Commun. 2026-08)</i></summary>
+
+**[Deep learning aging marker from retinal images unveils sex-specific clinical and genetic signatures](https://www.nature.com/articles/s41467-026-77102-1)**
+
+*Nature Communications* · 2026-08 · Olga Trofimova & Sven Bergmann · [doi:10.1038/s41467-026-77102-1](https://doi.org/10.1038/s41467-026-77102-1)
+
+| | |
+| --- | --- |
+| **Model** | No separate model name stated; RETFound ViT-L/16 fine-tuned for retinal age prediction |
+| **Model type** | Retinal-image age-regression model used as an aging biomarker (fine-tuned foundation model) |
+| **Backbone** | RETFound ViT-L/16 (masked-autoencoder colour-fundus checkpoint) with global average pooling and a single continuous-output regression head |
+| **Model size** | **303,301,632 parameters (303.3M)** for the RETFound ViT-L/16 encoder, counted from the official RETFound implementation; the single-output regression head is additional and no total for the fine-tuned model is reported. |
+| **Training / adaptation** | End-to-end fine-tuning of the RETFound ViT-L/16 colour-fundus checkpoint for continuous age regression with an L1 loss, AdamW and layer-wise learning-rate decay (0.65), 224×224 ImageNet-normalised inputs, RandomResizedCrop and rotation augmentation, and 50 epochs with warm-up and cosine decay. Participant-level five-fold cross-validation uses 60% training, 20% validation and 20% testing per rotation; combined, female and male cohorts yield 15 models. Eye-level and fold predictions are averaged and regression-to-the-mean bias is corrected before computing retinal age gap. |
+| **Training data** | **130,360 UK Biobank colour-fundus images from 71,343 participants**, including sex-stratified, age-matched female and male cohorts (32,918 participants each; 0.1-year caliper). External validation uses **10,354 images from 4,757 Rotterdam Study participants**. Both datasets are access-restricted and are not redistributed. |
+| **Downstream tasks** | Chronological age prediction from colour fundus images, retinal age gap computation, association with cardiometabolic traits, inflammation, cognitive performance, all-cause mortality, dementia, cancer and incident cardiovascular disease, genome-wide association of the retinal age gap, sex-specific comparison, and model attention/saliency analysis |
+| **Modalities** | `color fundus photography` |
+| **Code** | [github.com/ot710/retinal-age](https://github.com/ot710/retinal-age) |
+| **Implementation** | [official RETFound repository](https://github.com/rmaphoh/RETFound) |
+| **Reproducibility code** | [archived release on Zenodo](https://doi.org/10.5281/zenodo.21877477) |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| UK Biobank, image level (130,360 images) | MAE / r / R² | 2.99 years / 0.88 / 0.78 | five-fold out-of-fold predictions |
+| UK Biobank, participant level (71,343 participants) | MAE / r / R² | 2.85 years / 0.90 / 0.80 | eye-level predictions averaged per participant |
+| Rotterdam Study, image level (10,354 images) | MAE / r / R² | 3.58 years / 0.83 / 0.61 | external validation |
+| Rotterdam Study, participant level (4,757 participants) | MAE / r / R² | 3.35 years / 0.85 / 0.66 | external validation; eye-level predictions averaged |
+
+> **Verification note:** Scope, first-online date, cohort construction, training procedure and internal/external performance were checked against the final Nature Communications article, supplementary information and official repository. No separate model name is stated, so this entry is labelled descriptively. The 303.3M count is for the RETFound encoder and was reproduced from the official implementation; the regression head is additional and fine-tuned checkpoints are not released.
+
+</details>
 
 <a id="model-virtues-202608"></a>
 <details>
@@ -106,7 +464,7 @@ Click a model name to jump to its expandable record. `Not reported` means that n
 | **Backbone** | CLIP/MedCLIP vision and text encoders; temporal adaptive pooling; one self-attention layer and three visual–text cross-attention blocks; an OPT-2.7B language decoder in the official software implementation; linear mucosa and disease heads |
 | **Model size** | **At least 2.7B parameters** from the named OPT-2.7B decoder alone. The exact full-system total, including CLIP encoders, fusion blocks and heads, is not reported and cannot be reproduced without the authors' private local checkpoints. |
 | **Training / adaptation** | Multitask learning with expert-verified GPT-4-assisted medical descriptions, diagnostic classification and vision–text alignment objectives. The official code trains the vision encoder, freezes the CLIP text encoder, and adapts the frozen OPT-2.7B decoder with rank-16 LoRA on attention and feed-forward projections. |
-| **Training data** | **4,461 participants**, **203,838 EGD images**, and **4,461 reports** from four hospitals. The primary TJ-EGD dataset contains 118,802 images and 2,631 participants, including 1,839 training participants. |
+| **Training data** | **4,461 participants**, **203,838 EGD images**, and **4,461 reports** from four hospitals. The primary TJ-EGD dataset contains 118,802 images and 2,631 participants, split 70:30 at the participant level for training and internal testing. The other hospital cohorts and prospective dataset were used for evaluation. |
 | **Downstream tasks** | Eight-site anatomical recognition; six-type gastric-mucosa classification; diagnosis of 19 gastrointestinal diseases; EGD report generation; video-level clinical assistance |
 | **Modalities** | `endoscopy images`, `clinical reports`, `medical text` |
 | **Code** | [Zenodo software record](https://doi.org/10.5281/zenodo.21023152) |
@@ -119,9 +477,8 @@ Click a model name to jump to its expandable record. `Not reported` means that n
 | --- | --- | --- | --- |
 | Nineteen GI diseases | average diagnostic accuracy | 0.882 | compared with 0.720 for evaluated AI baselines and 0.784 for junior endoscopists |
 | Report generation | completeness and facticity | senior-endoscopist level | reported by the authors; no single aggregate number is stated in the abstract |
-| Clinical workflow | reporting time | 13.48 seconds | compared with approximately 7 minutes for endoscopists |
-
-> **Verification note:** Nature currently labels this as an unedited early-access version. Small details may change when the version of record is fully edited.
+| Model-only generation | report generation time | 13.48 seconds | Average generation time for MLLM-EDR |
+| AI-assisted clinical workflow | diagnosis and reporting time | 30.03 seconds | Includes endoscopist review; compared with about 7 minutes for manual reporting |
 
 </details>
 
@@ -216,6 +573,31 @@ Click a model name to jump to its expandable record. `Not reported` means that n
 | All evaluated unmixing tasks | average PSNR | 32.53 | aggregate reported by the authors |
 | All evaluated unmixing tasks | average MicroMS-SSIM | 0.886 | microscopy-adapted structural similarity metric |
 | Task coverage | evaluated tasks | 24 2D + 6 3D | six further tasks are reported in the supplementary material |
+
+</details>
+
+<a id="model-octcube-m-202604"></a>
+<details>
+<summary><b>OCTCube-M</b> — A three-dimensional multi-modal foundation model for optical coherence tomography <i>(Nat. Biomed. Eng. 2026-04)</i></summary>
+
+**[A three-dimensional multi-modal foundation model for optical coherence tomography](https://www.nature.com/articles/s41551-026-01662-2)**
+
+*Nature Biomedical Engineering* · 2026-04 · [doi:10.1038/s41551-026-01662-2](https://doi.org/10.1038/s41551-026-01662-2)
+
+| | |
+| --- | --- |
+| **Model** | OCTCube-M |
+| **Model type** | Retinal imaging foundation-model family |
+| **Backbone** | 3D OCT encoder with contrastive alignment to 2D retinal modalities in OCTCube-IR and OCTCube-EF |
+| **Model size** | No verified count per released variant |
+| **Training / adaptation** | Pretrain base OCTCube on volumetric OCT; use COEP contrastive learning to align OCT with infrared and other en face images |
+| **Training data** | OCTCube: 26,605 OCT volumes (1.62M slices); IR and EF variants use additional paired retinal images |
+| **Downstream tasks** | Retinal disease prediction, cross-modality retrieval and geographic atrophy progression |
+| **Modalities** | `3D OCT`, `En face retinal imaging` |
+| **Code** | [https://github.com/ZucksLiu/OCTCubeM](https://github.com/ZucksLiu/OCTCubeM) |
+| **Weights** | [https://huggingface.co/zucksliu/OCTCubeM](https://huggingface.co/zucksliu/OCTCubeM) |
+
+> **Verification note:** OCTCube-IR uses 26,685 OCT–infrared pairs. OCTCube-EF uses more than 4M OCT slices and 400,000 en face images. The public weights are for base OCTCube; OCTCube-EF access is restricted.
 
 </details>
 
